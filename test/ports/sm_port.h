@@ -10,6 +10,18 @@
 #ifndef SM_PORT_H_
 #define SM_PORT_H_
 
+// Contract layer ============================================================
+// The tracer sources use the SM_* contract macros; the port supplies them.
+// This host port maps them onto QuantumLeaps DBC (MIT).
+#include "dbc_assert.h"
+
+#define SM_DEFINE_MODULE(name_) DBC_MODULE_NAME(name_)
+#define SM_ERROR(dummy_)        DBC_ERROR(__LINE__)
+#define SM_ASSERT(cond_)        DBC_ASSERT(__LINE__, (cond_))
+#define SM_ALLEGE(cond_)        DBC_ALLEGE(__LINE__, (cond_))
+#define SM_REQUIRE(cond_)       DBC_REQUIRE(__LINE__, (cond_))
+#define SM_ENSURE(cond_)        DBC_ENSURE(__LINE__, (cond_))
+
 // SM_Tracer port. ===========================================================
 // The target project supplies this header. Override these before
 // "sm_tracer.h" is included:

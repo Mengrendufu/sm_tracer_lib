@@ -25,22 +25,22 @@ used by a separate serial tool.
 ```text
 sm_tracer_lib/
 ├── include/
-│   ├── sm_assert.h   # Vendored assertion layer (same as sm_hsm)
 │   └── sm_tracer.h   # Tracer API and trace macros
 ├── src/
 │   └── sm_tracer.c   # Tracer implementation
 ├── test/
 │   ├── ports/
-│   │   └── sm_port.h # Host-side port example
+│   │   ├── dbc_assert.h # Vendored QuantumLeaps DBC (MIT)
+│   │   └── sm_port.h    # Host-side port example
 │   └── src/
-│       └── bsp.c     # Reference assert and flush hooks
+│       └── bsp.c        # Reference DBC and flush hooks
 ├── LICENSE
 └── README.md
 ```
 
-`include/sm_assert.h` is vendored so this repository builds standalone. When
-integrating alongside `sm_hsm`, use one copy of the header; the include guard
-prevents double inclusion, but keep the versions in sync.
+The tracer sources use `SM_REQUIRE` / `SM_ENSURE` / `SM_DEFINE_MODULE`; the port
+supplies them. The host port maps them onto the vendored QuantumLeaps
+[`dbc_assert.h`](https://github.com/QuantumLeaps/DBC-for-embedded-C) (MIT).
 
 ## API
 
@@ -99,14 +99,26 @@ masking or an OS-specific lock so pool and queue updates stay consistent.
 ### Required hooks
 
 ```c
-SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT;
 void SM_Tracer_flushByte_(unsigned char byte_);
 ```
 
-`SM_onAssert()` backs `SM_REQUIRE` / `SM_ENSURE` from `sm_assert.h`.
 `SM_Tracer_flushByte_()` is the final byte sink: UART, SWO, semihosting, USB
 CDC, RTT, or any other byte stream. `test/src/bsp.c` shows a host
 implementation.
+
+### Contract macros
+
+`sm_port.h` must define the contract macros used by the tracer:
+
+```c
+SM_REQUIRE(cond_);
+SM_ENSURE(cond_);
+SM_ERROR(label_);
+SM_DEFINE_MODULE(name_);
+```
+
+The host port maps them to `dbc_assert.h`; `test/src/bsp.c` implements
+`DBC_fault_handler()`.
 
 ## Build check
 
@@ -118,8 +130,8 @@ gcc -std=c99 -Wall -Wextra -Iinclude -Itest/ports -c src/sm_tracer.c
 gcc -std=c99 -Wall -Wextra -Iinclude -Itest/ports -c test/src/bsp.c
 ```
 
-Link `bsp.c` or provide the two hooks above to resolve the tracer's external
-references.
+Link `bsp.c` or provide `SM_Tracer_flushByte_()` and `DBC_fault_handler()` to
+resolve the tracer's external references.
 
 ## License
 

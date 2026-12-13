@@ -11,12 +11,11 @@
 #include <stdlib.h>
 
 #include "sm_port.h"
-#include "sm_assert.h"
 #include "sm_tracer.h"
 
 //============================================================================
-// SM_ASSERT =================================================================
-SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT {
+// DBC =======================================================================
+DBC_NORETURN void DBC_fault_handler(char const *module, int label) {
     fprintf(stderr, "ASSERT: %s:%d\n", module, label);
     exit(-1);
 }
