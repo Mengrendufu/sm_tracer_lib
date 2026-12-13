@@ -28,7 +28,7 @@ sm_tracer_lib/
 │   └── sm_tracer.h   # Tracer API and trace macros
 ├── src/
 │   └── sm_tracer.c   # Tracer implementation
-├── test/
+├── examples/
 │   ├── ports/
 │   │   ├── dbc_assert.h # Vendored QuantumLeaps DBC (MIT)
 │   │   └── sm_port.h    # Host-side port example
@@ -81,7 +81,7 @@ for its own framed output.
 ## Porting
 
 The library includes `sm_port.h`, which the target project supplies. The
-example in `test/ports/sm_port.h` is intentionally minimal.
+example in `examples/ports/sm_port.h` is intentionally minimal.
 
 ### Configuration macros
 
@@ -103,7 +103,7 @@ void SM_Tracer_flushByte_(unsigned char byte_);
 ```
 
 `SM_Tracer_flushByte_()` is the final byte sink: UART, SWO, semihosting, USB
-CDC, RTT, or any other byte stream. `test/src/bsp.c` shows a host
+CDC, RTT, or any other byte stream. `examples/src/bsp.c` shows a host
 implementation.
 
 ### Contract macros
@@ -117,7 +117,7 @@ SM_ERROR(label_);
 SM_DEFINE_MODULE(name_);
 ```
 
-The host port maps them to `dbc_assert.h`; `test/src/bsp.c` implements
+The host port maps them to `dbc_assert.h`; `examples/src/bsp.c` implements
 `DBC_fault_handler()`.
 
 ## Build check
@@ -126,8 +126,8 @@ There is no build system yet. The following object builds were verified with a
 GCC-like toolchain:
 
 ```bash
-gcc -std=c99 -Wall -Wextra -Iinclude -Itest/ports -c src/sm_tracer.c
-gcc -std=c99 -Wall -Wextra -Iinclude -Itest/ports -c test/src/bsp.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/ports -c src/sm_tracer.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/ports -c examples/src/bsp.c
 ```
 
 Link `bsp.c` or provide `SM_Tracer_flushByte_()` and `DBC_fault_handler()` to
